@@ -132,6 +132,11 @@ def add_collabs():
         return redirect(url_for('view_by_band'))
     return render_template('add_collabs.html', bands = bands, albums = albums)
 
+@app.route('/albums/view')
+def display_albums():
+    bands = Bands.query.all()
+    albums = Albums.query.all()
+    return render_template('display_albums.html', bands=bands, albums=albums)
 
 @app.route('/bands/view')
 def view_by_band():
