@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Albums</h2>
+
+{% for band in bands %}
+
+    {% for album in band.albums %}
+    
+      <strong>{{ album.AlbumTitle }}</strong> ({{ album.ReleaseYear }}) by {{band.BandName}}
+      
+        {%if band.collabs%} 
+
+        <ul>
+            {% for collab in album.collabs %}
+
+            <li>
+            {{ collab.band.BandName }}
+            </li>
+
+            {% endfor %}
+        </ul>
+
+        {% endif %}
+
+    {% endfor %}
+
+{% endfor %}
+
+{% endblock %}

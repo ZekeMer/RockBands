@@ -8,7 +8,7 @@ load_dotenv()  # Reads from .env file
 app = Flask(__name__)
 
 # Using SQLite for student simplicity
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///rockbands-mm.db'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///rockbands-mm-feature.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY') or 'SECRET'
 
@@ -28,6 +28,7 @@ class Bands(db.Model):
     # members = db.relationship('Members', backref='band', lazy=True)
     memberships = db.relationship('Memberships', backref='band', lazy=True)
     albums = db.relationship('Albums', backref='band', lazy=True)
+    collabs = db.relationship('Collabs', backref='band', lazy=True) #new relationship
 
 
 class Members(db.Model):
@@ -55,6 +56,13 @@ class Albums(db.Model):
         'bands.BandID'), nullable=False)
     AlbumTitle = db.Column(db.String(80), nullable=False)
     ReleaseYear = db.Column(db.Integer)
+    collabs = db.relationship('Collabs', backref='album', lazy=True) #new relationship
+
+#New model for collabs. M2M relationship between Bands and Albums!
+class Collabs(db.Model):
+    CollabID = db.Column(db.Integer, primary_key = True)
+    AlbumID = db.Column(db.Integer, db.ForeignKey('albums.AlbumID'), nullable = False) #referes to album 
+    BandID = db.Column(db.Integer, db.ForeignKey('bands.BandID'), nullable = False) #refers to band
 
 # ==========================
 # ROUTES
@@ -109,6 +117,26 @@ def add_album():
         return redirect(url_for('index'))
     return render_template('add_album.html', bands=bands)
 
+@app.route('/albums/collabs', methods=['GET', 'POST'])
+def add_collabs():
+    bands = Bands.query.all()
+    albums = Albums.query.all()
+    if request.method == "POST":
+        collabs = Collabs(
+        AlbumID = request.form.get('albumid'),
+        BandID = request.form.get('bandid')
+        )
+        db.session.add(collabs)
+        db.session.commit()
+        flash('Collab established', 'success')
+        return redirect(url_for('view_by_band'))
+    return render_template('add_collabs.html', bands = bands, albums = albums)
+
+@app.route('/albums/view')
+def display_albums():
+    bands = Bands.query.all()
+    albums = Albums.query.all()
+    return render_template('display_albums.html', bands=bands, albums=albums)
 
 @app.route('/bands/view')
 def view_by_band():
@@ -167,6 +195,14 @@ def delete_membership(id):
     db.session.delete(membership)
     db.session.commit()
     flash('Membership removed', 'success')
+    return redirect(url_for('view_by_band'))
+
+@app.route('/albums/collabs/delete/<int:id>')
+def albums_collabs_delete(id):
+    collab = Collabs.query.get_or_404(id)
+    db.session.delete(collab)
+    db.session.commit()
+    flash('Band removed', 'success')
     return redirect(url_for('view_by_band'))
 
 

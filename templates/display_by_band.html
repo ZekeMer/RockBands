@@ -28,7 +28,25 @@
   <h4>Albums</h4>
   <ul>
     {% for album in band.albums %}
-    <li>{{ album.AlbumTitle }} ({{ album.ReleaseYear }})</li>
+    <li>
+      <strong>{{ album.AlbumTitle }}</strong> ({{ album.ReleaseYear }})
+      
+      {%if band.collabs%} 
+
+      <ul>
+        {% for collab in album.collabs %}
+
+        <li>
+          {{ collab.band.BandName }}
+           <a href="{{ url_for('albums_collabs_delete', id=collab.CollabID) }}">Delete</a>
+        </li>
+
+        {% endfor %}
+      </ul>
+
+      {% endif %}
+
+    </li>
     {% endfor %}
   </ul>
 </section>
